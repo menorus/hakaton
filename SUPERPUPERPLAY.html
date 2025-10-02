@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Викторина по банковским вкладам</title>
+ <!-- Подключение шрифта Gazprombank Sans -->
+    <link href="https://fonts.cdnfonts.com/css/gazprombank" rel="stylesheet">
+    <!-- Или если у вас локальные файлы шрифта -->
+    <!-- <link rel="stylesheet" href="путь/к/gazprombank-sans.css"> -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #000000, #2a0a2a, #4a1a4a, #6a2a6a), url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: multiply;;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(30, 30, 30, 0.85);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 1px solid #444;
+            backdrop-filter: blur(10px);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #444;
+        }
+
+        h1 {
+            color: #58FFFF;
+            font-size: 2.2rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            background-color: rgba(50, 50, 50, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #555;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .questions-path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .path-line {
+            width: 8px;
+            background: linear-gradient(to bottom, #444, #666);
+            position: absolute;
+            top: 30px;
+            bottom: 30px;
+            z-index: 1;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(88, 255, 255, 0.3);
+        }
+
+        .path-line-fill {
+            width: 8px;
+            background: linear-gradient(to bottom, #58FFFF, #00cccc);
+            position: absolute;
+            top: 30px;
+            bottom: 30px;
+            z-index: 2;
+            border-radius: 4px;
+            height: 0%;
+            transition: height 0.5s ease;
+            box-shadow: 0 0 15px rgba(88, 255, 255, 0.5);
+        }
+
+        /* Новые линии для ветвления */
+        .branch-path-line {
+            position: absolute;
+            background: linear-gradient(to bottom, #444, #666);
+            z-index: 1;
+            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(255, 152, 0, 0.3);
+        }
+
+        .branch-path-line.A {
+            background: linear-gradient(to bottom, #FF9800, #cc7a00);
+            box-shadow: 0 0 12px rgba(255, 152, 0, 0.5);
+        }
+
+        .branch-path-line.B {
+            background: linear-gradient(to bottom, #DD41DB, #b832b6);
+            box-shadow: 0 0 12px rgba(221, 65, 219, 0.5);
+        }
+
+        .branch-path-fill {
+            position: absolute;
+            z-index: 2;
+            border-radius: 4px;
+            height: 0%;
+            transition: height 0.5s ease;
+        }
+
+        .branch-path-fill.A {
+            background: linear-gradient(to bottom, #FF9800, #ffb347);
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.7);
+        }
+
+        .branch-path-fill.B {
+            background: linear-gradient(to bottom, #DD41DB, #e55ce3);
+            box-shadow: 0 0 15px rgba(221, 65, 219, 0.7);
+        }
+
+        .questions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 100%;
+            z-index: 3;
+            position: relative;
+        }
+
+        .question-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .branch-row {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            position: relative;
+        }
+
+        .branch-connector {
+            position: absolute;
+            height: 8px;
+            background: linear-gradient(to right, #444, #666);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1;
+            border-radius: 4px;
+        }
+
+        .branch-connector.left {
+            left: 25%;
+            width: 25%;
+            background: linear-gradient(to right, #444, #FF9800);
+        }
+
+        .branch-connector.right {
+            right: 25%;
+            width: 25%;
+            background: linear-gradient(to left, #444, #DD41DB);
+        }
+
+        .branch-connector-fill {
+            position: absolute;
+            height: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .branch-connector-fill.left {
+            left: 25%;
+            background: linear-gradient(to right, #FF9800, #ffb347);
+            box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+        }
+
+        .branch-connector-fill.right {
+            right: 25%;
+            background: linear-gradient(to left, #DD41DB, #e55ce3);
+            box-shadow: 0 0 10px rgba(221, 65, 219, 0.5);
+        }
+
+        .question-cell {
+             width: 120px; 
+    height: 60px; 
+    border-radius: 50px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 3;
+        }
+
+        /* Стартовая кнопка */
+        .question-cell.start {
+            background: linear-gradient(145deg, #58FFFF, #00cccc);
+            box-shadow: 0 4px 0 #00aaaa, 0 0 20px rgba(88, 255, 255, 0.4);
+        }
+
+        .question-cell.start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #00aaaa, 0 0 25px rgba(88, 255, 255, 0.6);
+        }
+
+        .question-cell.start:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #00aaaa, 0 0 15px rgba(88, 255, 255, 0.3);
+        }
+
+        /* Промежуточные кнопки */
+        .question-cell.intermediate {
+            background: linear-gradient(145deg, #DD41DB, #b832b6);
+            box-shadow: 0 4px 0 #a62aa4, 0 0 15px rgba(221, 65, 219, 0.3);
+        }
+
+        .question-cell.intermediate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #a62aa4, 0 0 20px rgba(221, 65, 219, 0.5);
+        }
+
+        .question-cell.intermediate:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a62aa4, 0 0 10px rgba(221, 65, 219, 0.2);
+        }
+
+        /* Ветви */
+        .question-cell.branch {
+            background: linear-gradient(145deg, #FF9800, #cc7a00);
+            box-shadow: 0 4px 0 #b36b00, 0 0 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .question-cell.branch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #b36b00, 0 0 20px rgba(255, 152, 0, 0.5);
+        }
+
+        .question-cell.branch:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b36b00, 0 0 10px rgba(255, 152, 0, 0.2);
+        }
+
+        .question-cell.branch.disabled {
+            background: linear-gradient(145deg, #666, #555);
+            box-shadow: 0 4px 0 #444, 0 0 10px rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+        }
+
+        .question-cell.branch.disabled:hover {
+            transform: none;
+            box-shadow: 0 4px 0 #444, 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Пройденные уровни */
+        .question-cell.completed {
+            background: linear-gradient(145deg, #1919EF, #1313b3);
+            box-shadow: 0 4px 0 #0f0f9a, 0 0 20px rgba(25, 25, 239, 0.4);
+            cursor: default;
+        }
+
+        .question-cell.completed:hover {
+            transform: none;
+            box-shadow: 0 4px 0 #0f0f9a, 0 0 20px rgba(25, 25, 239, 0.4);
+        }
+
+        /* Финишная кнопка */
+        .question-cell.finish {
+            background: linear-gradient(145deg, #58FFFF, #00cccc);
+            box-shadow: 0 4px 0 #00aaaa, 0 0 25px rgba(88, 255, 255, 0.5);
+        }
+
+        .question-cell.finish:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #00aaaa, 0 0 30px rgba(88, 255, 255, 0.7);
+        }
+
+        .question-cell.finish:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #00aaaa, 0 0 20px rgba(88, 255, 255, 0.4);
+        }
+
+        .question-cell.current {
+            border: 3px solid #ffce00;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 0 0 rgba(255, 206, 0, 0.7), 0 4px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .question-cell.locked {
+            background: linear-gradient(145deg, #444, #333);
+            color: #999;
+            box-shadow: 0 4px 0 #222, 0 0 10px rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+        }
+
+        .question-cell.locked:hover {
+            transform: none;
+            box-shadow: 0 4px 0 #222, 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 206, 0, 0.7), 0 4px 0 rgba(0, 0, 0, 0.3); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 206, 0, 0), 0 4px 0 rgba(0, 0, 0, 0.3); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 206, 0, 0), 0 4px 0 rgba(0, 0, 0, 0.3); }
+        }
+
+        .question-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .question-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #2a2a2a, #1e1e1e);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            border: 1px solid #444;
+        }
+
+        .question-modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #444;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #58FFFF;
+            font-weight: bold;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: white;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            color: white;
+        }
+
+        .question-image {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 0 auto 20px;
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: linear-gradient(145deg, #333, #2a2a2a);
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .option-image {
+            background: linear-gradient(145deg, #333, #2a2a2a);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .option-image img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+        }
+
+        .option-image .option-text {
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .option:hover, .option-image:hover {
+            background: linear-gradient(145deg, #444, #333);
+            border-color: #555;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .option.selected, .option-image.selected {
+            background: linear-gradient(145deg, #1919EF, #1313b3);
+            border-color: #58FFFF;
+            box-shadow: 0 0 15px rgba(25, 25, 239, 0.4);
+        }
+
+        .option.correct, .option-image.correct {
+            background: linear-gradient(145deg, #155724, #0f441b);
+            border-color: #28a745;
+            color: white;
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .option.incorrect, .option-image.incorrect {
+            background: linear-gradient(145deg, #721c24, #58151b);
+            border-color: #dc3545;
+            color: white;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 140px;
+            text-align: center;
+        }
+
+        /* Вытянутые кнопки */
+        .btn-wide {
+            padding: 15px 40px;
+            min-width: 200px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #58FFFF, #00cccc);
+            color: #333;
+            box-shadow: 0 4px 0 #00aaaa, 0 0 15px rgba(88, 255, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #45e6e6, #00b3b3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #00aaaa, 0 0 20px rgba(88, 255, 255, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #00aaaa, 0 0 10px rgba(88, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, #444, #333);
+            color: white;
+            box-shadow: 0 4px 0 #222, 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(145deg, #555, #444);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #222, 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #222, 0 0 8px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-shop {
+            background: linear-gradient(145deg, #DD41DB, #b832b6);
+            color: white;
+            box-shadow: 0 4px 0 #a62aa4, 0 0 15px rgba(221, 65, 219, 0.3);
+        }
+
+        .btn-shop:hover {
+            background: linear-gradient(145deg, #c935c7, #a62aa4);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #a62aa4, 0 0 20px rgba(221, 65, 219, 0.5);
+        }
+
+        .btn-shop:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a62aa4, 0 0 10px rgba(221, 65, 219, 0.2);
+        }
+
+        .btn-lecture {
+            background: linear-gradient(145deg, #DD41DB, #b832b6);
+            color: white;
+            box-shadow: 0 4px 0 #a62aa4, 0 0 15px rgba(221, 65, 219, 0.3);
+        }
+
+        .btn-lecture:hover {
+            background: linear-gradient(145deg, #c935c7, #a62aa4);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #a62aa4, 0 0 20px rgba(221, 65, 219, 0.5);
+        }
+
+        .btn-lecture:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a62aa4, 0 0 10px rgba(221, 65, 219, 0.2);
+        }
+
+        .btn:disabled {
+            background: linear-gradient(145deg, #444, #333);
+            color: #777;
+            box-shadow: 0 4px 0 #222, 0 0 10px rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: 0 4px 0 #222, 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #58FFFF;
+        }
+
+        .score {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #58FFFF;
+        }
+
+        .message {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #ddd;
+        }
+
+        .shop-modal, .lecture-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .shop-modal.active, .lecture-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .shop-content, .lecture-content {
+            background: linear-gradient(145deg, #2a2a2a, #1e1e1e);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #444;
+        }
+
+        .shop-modal.active .shop-content,
+        .lecture-modal.active .lecture-content {
+            transform: translateY(0);
+        }
+
+        .shop-header, .lecture-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #444;
+        }
+
+        .shop-title, .lecture-title {
+            font-size: 1.8rem;
+            color: #58FFFF;
+            font-weight: bold;
+        }
+
+        .shop-balance {
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .shop-item {
+            background: linear-gradient(145deg, #333, #2a2a2a);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #444;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .shop-item:hover {
+            border-color: #58FFFF;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .shop-item.owned {
+            border-color: #1919EF;
+            background: linear-gradient(145deg, #1a1a6e, #15155a);
+        }
+
+        .item-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .item-price {
+            font-size: 1rem;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .item-desc {
+            font-size: 0.9rem;
+            color: #bbb;
+            margin-bottom: 15px;
+            min-height: 40px;
+        }
+
+        .item-action {
+            width: 100%;
+            padding: 12px 20px;
+            min-width: auto;
+border-radius: 50px;
+        }
+
+        .lecture-content {
+            max-width: 800px;
+        }
+
+        .lecture-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .lecture-text h3 {
+            color: #58FFFF;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .lecture-text p {
+            margin-bottom: 15px;
+        }
+
+        .lecture-text code {
+            background-color: #333;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #58FFFF;
+        }
+
+        .lecture-text pre {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .lecture-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .lecture-navigation .btn {
+            min-width: 180px;
+            padding: 15px 30px;
+border-radius: 50px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .celebration {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
+            .question-cell {
+                width: 60px;
+                height: 60px;
+                font-size: 1.3rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                min-width: 120px;
+                padding: 10px 20px;
+            }
+
+            .btn-wide {
+                min-width: 160px;
+                padding: 12px 25px;
+            }
+
+            .lecture-navigation .btn {
+                min-width: 140px;
+                padding: 12px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .question-cell {
+                width: 50px;
+                height: 50px;
+                font-size: 1.1rem;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .shop-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .lecture-navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                min-width: 100px;
+                padding: 8px 16px;
+            }
+
+            .btn-wide {
+                min-width: 140px;
+                padding: 10px 20px;
+            }
+
+            .lecture-navigation .btn {
+                min-width: 100%;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Викторина по банковским вкладам</h1>
+            <div class="header-controls">
+                <button class="btn btn-lecture btn-wide" id="lecture-btn">Мини-лекция</button>
+                <button class="btn btn-shop btn-wide" id="shop-btn">Магазин звуков</button>
+                <div class="score-display">
+                    <span>Очки:</span>
+                    <strong id="score">0</strong>
+                </div>
+            </div>
+        </header>
+        
+        <div class="game-info">
+            <div class="score-display">
+                <span>Вопросы:</span>
+                <strong id="current-score">0</strong>/<span id="total-questions">12</span>
+            </div>
+            <div class="score-display">
+                <span>Текущий звук:</span>
+                <strong id="current-sound">Классический</strong>
+            </div>
+        </div>
+        
+        <div class="questions-path">
+            <div class="path-line"></div>
+            <div class="path-line-fill" id="path-line-fill"></div>
+            <!-- Линии для ветвей будут добавлены через JavaScript -->
+            <div class="questions-container" id="questions-container">
+                <!-- Вопросы будут созданы через JavaScript -->
+            </div>
+        </div>
+        
+        <div class="question-modal" id="question-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Вопрос <span id="modal-question-number">1</span></div>
+                    <button class="close-modal" id="close-modal">✕</button>
+                </div>
+                <div class="question-text" id="modal-question-text"></div>
+                <div id="modal-question-image"></div>
+                <div class="options-container" id="modal-options-container"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary btn-wide" id="skip-btn">Пропустить</button>
+                    <button class="btn btn-primary btn-wide" id="submit-btn" disabled>Подтвердить</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="shop-modal" id="shop-modal">
+            <div class="shop-content">
+                <div class="shop-header">
+                    <div class="shop-title">Магазин звуков</div>
+                    <div class="shop-balance">Ваши очки: <strong id="shop-balance">0</strong></div>
+                    <button class="close-modal" id="close-shop">✕</button>
+                </div>
+                <div class="shop-items" id="shop-items">
+                    <!-- Товары будут добавлены через JavaScript -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary btn-wide" id="close-shop-btn">Закрыть</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="lecture-modal" id="lecture-modal">
+            <div class="lecture-content">
+                <div class="lecture-header">
+                    <div class="lecture-title">Мини-лекция <span id="lecture-number">1</span></div>
+                    <button class="close-modal" id="close-lecture">✕</button>
+                </div>
+                <div class="lecture-text" id="lecture-text">
+                    <!-- Текст лекции будет добавлен через JavaScript -->
+                </div>
+                <div class="lecture-navigation">
+                    <button class="btn btn-secondary btn-wide" id="prev-lecture">Предыдущая</button>
+                    <button class="btn btn-primary btn-wide" id="next-lecture">Следующая</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-screen hidden" id="result-screen">
+            <div class="celebration" id="celebration">🎉</div>
+            <h2>Викторина завершена!</h2>
+            <div class="score" id="final-score">0/12</div>
+            <div class="message" id="result-message"></div>
+            <button class="btn btn-primary btn-wide" id="restart-btn">Играть снова</button>
+        </div>
+    </div>
+
+    <script>
+        // Массив с вопросами и ответами о банковским вкладам
+        const questions = [
+            // Основные вопросы (0-7)
+            {
+                question: "Какой показатель отражает разницу между реальной ставкой и номинальной ставкой по депозиту?",
+                options: [
+                    "Инфляция",
+                    "Срок вклада",
+                    "Страхование",
+                    "Сумма вклада"
+                ],
+                correct: 0
+            },
+            {
+                question: "Что является платой за пользование деньгами, который вкладчик одалживает банку?",
+                options: [
+                    "Инфляция",
+                    "Комиссия",
+                    "Проценты",
+                    "Страховка"
+                ],
+                correct: 2
+            },
+            {
+                question: "Какая налоговая ставка применяется к доходам по банковским вкладам в рублях, превышающим установленный законом порог дохода?",
+                options: [
+                    "Стандартная ставка НДФЛ (13%)",
+                    "Повышенная ставка налога (15% и выше)",
+                    "Налог взимается только с части прибыли сверх лимита",
+                    "Ставка определяется самим банком отдельно для каждого клиента"
+                ],
+                correct: 2
+            },
+            {
+                question: "Какова максимальная сумма страхового возмещения по одному банковскому счету физического лица в рамках системы обязательного страхования вкладов?",
+                options: [
+                    "1 млн рублей",
+                    "1,4 млн рублей",
+                    "5 млн рублей",
+                    "Страхование распространяется только на первые 100 тысяч рублей"
+                ],
+                correct: 1
+            },
+            {
+                question: "Что произойдет, если клиент не забрал деньги вовремя после окончания срока вклада?",
+                options: [
+                    "Деньги автоматически возвращаются клиенту переводом на указанный счет",
+                    "Средства размещаются на новый вклад с прежними условиями",
+                    "Все средства перечисляются государству",
+                    "Депозит пролонгируется автоматически согласно условиям банка"
+                ],
+                correct: 3
+            },
+            {
+                question: "Что такое капитализация процентов по вкладу?",
+                options: [
+                    "Перевод суммы процентов на счёт третьего лица",
+                    "Уменьшение процентной ставки после первого начисления процентов",
+                    "Добавление начисленных процентов к основной сумме вклада",
+                    "Единовременная выплата всех накопившихся процентов при закрытии вклада"
+                ],
+                correct: 2
+            },
+            {
+                question: "Какие виды вкладов существуют в зависимости от срока размещения?",
+                options: [
+                    "Валютные и рублевые вклады",
+                    "Онлайн-вклады и офлайн-вклады",
+                    "До востребования и срочные вклады",
+                    "Короткие и длинные депозиты"
+                ],
+                correct: 2
+            },
+            {
+                question: "Что означает понятие 'пополняемый вклад'?",
+                options: [
+                    "Возможность частичного снятия денег раньше окончания срока вклада",
+                    "Разрешается увеличивать сумму вклада путём внесения дополнительных взносов",
+                    "Обязанность вносить дополнительные взносы каждый месяц",
+                    "Процентная ставка увеличивается автоматически каждые полгода"
+                ],
+                correct: 1
+            },
+            // Ветка A (вопросы 8-10)
+            {
+                question: "Можно ли пополнять срочный вклад после истечения указанного договором срока?",
+                options: [
+                    "Да, если это предусмотрено условиями договора",
+                    "Нет, пополнение возможно только до завершения установленного срока",
+                    "Пополнение разрешено неограниченное количество раз вне зависимости от сроков",
+                    "Это решение принимается индивидуально каждым банком"
+                ],
+                correct: 1,
+                branch: 'A'
+            },
+            {
+                question: "Кто осуществляет страхование банковских вкладов физических лиц в России?",
+                options: [
+                    "Центральный Банк РФ",
+                    "Агентство по страхованию вкладов (АСВ)",
+                    "Международная организация страхования вкладов",
+                    "Каждый коммерческий банк самостоятельно страхует вклады клиентов"
+                ],
+                correct: 1,
+                branch: 'A'
+            },
+            {
+                question: "Почему ставки по валютным вкладам ниже ставок по рублевым вкладам?",
+                options: [
+                    "Из-за меньшего риска инфляции по иностранной валюте",
+                    "Банкам невыгодно привлекать иностранные капиталы",
+                    "Государственное регулирование ограничивает размер валютных ставок",
+                    "Высокий спрос на валютные вклады снижает конкуренцию среди банков"
+                ],
+                correct: 0,
+                branch: 'A'
+            },
+            // Ветка B (вопросы 11-13)
+            {
+                question: "Что называют эффективной процентной ставкой по вкладу?",
+                options: [
+                    "Годовая ставка без учета капитализации",
+                    "Средняя ставка на рынке аналогичных услуг",
+                    "Итоговая процентная ставка с учетом регулярной капитализации процентов",
+                    "Специальная скидка на первую половину срока вклада"
+                ],
+                correct: 2,
+                branch: 'B'
+            },
+            {
+                question: "Какой документ регулирует отношения сторон при открытии банковского вклада?",
+                options: [
+                    "Доверенность на распоряжение счетом",
+                    "Договор банковского вклада",
+                    "Генеральная лицензия Центрального Банка",
+                    "Расписка кредитора"
+                ],
+                correct: 1,
+                branch: 'B'
+            },
+            {
+                question: "Какой минимальный срок вклада «Ключевой момент» в Газпромбанке?",
+                options: [
+                    "1 месяц",
+                    "181 день",
+                    "367 дней",
+                    "1095 дней"
+                ],
+                correct: 1,
+                branch: 'B'
+            },
+            // Финальный вопрос (14)
+            {
+                question: "Поздравляем! Вы успешно прошли викторину. Какой из этих советов по управлению личными финансами вы считаете наиболее важным?",
+                options: [
+                    "Создание финансовой подушки безопасности на 3-6 месяцев расходов",
+                    "Регулярное инвестирование в акции и криптовалюты",
+                    "Открытие максимального количества кредитных карт для повышения кредитного рейтинга",
+                    "Хранение всех сбережений в иностранной валюте"
+                ],
+                correct: 0,
+                isFinal: true
+            }
+        ];
+
+        // Микро-лекции перед каждым вопросом
+        const lectures = [
+            "При анализе доходности депозитов важно различать номинальную и реальную ставки. Номинальная ставка указывается банком и отражает обещанный процент дохода без учета инфляции. Реальная ставка, напротив, учитывает инфляцию и показывает настоящий прирост капитала. Рассчитывается она простым вычитанием темпов инфляции из номинальной ставки. При принятии инвестиционного решения необходимо ориентироваться именно на реальную ставку, чтобы объективно оценивать будущий доход.",
+            "Процентная ставка по депозиту — это плата за пользование деньгами, которые вкладчик одалживает банку. Её размер зависит от состояния экономики, уровня инфляции и действий центрального банка. Чем выше риски и инфляция, тем выше ставка, поскольку банк должен компенсировать возможные убытки. Конкуренция среди банков также влияет на величину ставки: более конкурентоспособные банки готовы предложить лучшие условия, чтобы привлечь клиентов. Продолжительность вклада и его сумма также важны: обычно крупные и долгосрочные депозиты обеспечиваются более высокой ставкой.",
+            "Налог на доходы физических лиц от банковских вкладов взимается только с той части прибыли, которая превышает установленную законом величину. Текущие правила предполагают, что налогообложению подлежит лишь разница между суммой полученных процентов и установленным предельным значением. Основная ставка налога соответствует стандартному уровню НДФЛ — 13%, хотя возможны исключения для отдельных категорий налогоплательщиков.",
+            "Система обязательного страхования вкладов гарантирует возврат определенной суммы денежных средств в случае прекращения деятельности банка или отзыва лицензии. Максимальное покрытие обеспечивается государственным учреждением — Агентством по страхованию вкладов (АСВ). Сумма страхового возмещения ограничивается законодательно установленными пределами, в настоящее время она составляет 1,4 миллиона рублей на одно физическое лицо. Важно помнить, что данное ограничение действует на уровне одного банка, и оно включает в себя все открытые там счета и вклады.",
+            "Автоматическое продление (или пролонгация) вклада предполагает автоматическое возобновление условий заключённого договора после окончания срока действия депозита. Этот механизм удобен для клиентов, желающих сохранить свои средства на продолжительный срок, минимизируя риски потери процентов. Стоит отметить, что условия пролонгации устанавливаются заранее, и зачастю процентная ставка может отличаться от первоначальной. Чтобы избежать неожиданностей, рекомендуется ознакомиться с правилами автоматического продления в вашем банке.",
+            "Капитализация процентов — это процесс добавления начисленных процентов к основной сумме вклада. Такая процедура позволяет получать дополнительный доход, так как последующие выплаты будут рассчитываться исходя из увеличенного объёма вложенных средств. Существует два основных вида капитализации: ежедневная, еженедельная, ежемесячная и ежегодная. Чем чаще осуществляется капитализация, тем быстрее растёт общий объём средств. Например, если капитализация производится ежедневно, проценты начинают приносить собственный доход практически сразу же, увеличивая общую прибыль за весь срок вклада.",
+            "Различия видов вкладов зависят главным образом от их продолжительности и особенностей управления средствами. Основные типы вкладов включают: До востребования: такие вклады позволяют свободно распоряжаться денежными средствами, однако процентные ставки по ним значительно ниже, чем по другим видам вкладов. Срочные вклады: имеют фиксированный срок и характеризуются более высокими ставками процента. Клиент обязуется хранить деньги в течение оговорённого периода, иначе он рискует потерять значительную долю ожидаемого дохода. Также выделяют пополняемые и непополняемые вклады, валютные и рублёвые счета, онлайн-продукты и классические банковские продукты.",
+            "Пополняемый вклад даёт владельцу право периодически добавлять средства на открытый депозитный счёт. Обычно такую возможность используют клиенты, стремящиеся постепенно увеличить свою финансовую подушку безопасности или откладывать деньги на крупные покупки. Некоторые финансовые учреждения устанавливают ограничения на частоту пополнения или размеры вносимых сумм. Основное преимущество такого типа вкладов заключается в гибкости и возможности накопления больших сбережений без существенных ограничений.",
+            "Сроки пополнения срочного вклада чётко регламентируются договором. Как правило, внесение дополнительных средств разрешается только до момента наступления даты окончания договора. После её наступления любые операции по внесению новых средств невозможны. Таким образом, даже если владелец решает продлить действие договора, новые поступления будут рассматриваться отдельно и подлежат оформлению нового вклада на соответствующих условиях.",
+            "Страхование вкладов обеспечивает защиту финансовых активов владельцев счетов в случаях банкротства или иных проблем банка. Система страхования работает следующим образом: каждый гражданин, открывший вклад в банке-участнике программы страхования, получает гарантию возврата определённой суммы в пределах установленных лимитов. В России ответственным органом выступает Агентство по страхованию вкладов (АСВ). Максимальная сумма покрытия устанавливается государством и обновляется периодически.",
+            "Ставки по валютным вкладам традиционно ниже, чем по рублёвым аналогам. Причина этого кроется в меньшей подверженности иностранному курсу колебаниям курса национальной валюты. Инфляция в отечественной экономике существенно выше, что вынуждает российские банки предлагать более высокие ставки по рублёвым продуктам. В результате инвесторы выбирают валюту, если стремятся минимизировать валютные риски и защитить активы от девальвации рубля.",
+            "Эффективная процентная ставка — это итоговая ставка, включающая в себя эффект капитализации процентов. Когда проценты прибавляются к общей сумме вклада и снова приносят доход, эффективная ставка оказывается выше номинальной. Расчёт эффективной ставки необходим для понимания реальной доходности вложения.",
+            "Основным документом, регулирующим взаимоотношения банка и вкладчика, является договор банковского вклада. Данный договор оговаривает ключевые моменты сотрудничества: срок вклада, порядок начисления процентов, возможность пополнения и досрочного изъятия средств, ответственность сторон и прочие существенные условия. Подписывая такой договор, вкладчик соглашается с предложенными банком условиями."
+        ];
+
+        // Магазин звуков с обновленными звуками
+        const soundShop = [
+            {
+                id: 'classic',
+                name: 'Классический',
+                price: 0,
+                icon: '🔔',
+                description: 'Стандартный звук уведомления',
+                owned: true,
+                audio: 'https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3'
+            },
+            {
+                id: 'chime',
+                name: 'Колокольчик',
+                price: 10,
+                icon: '🔔',
+                description: 'Приятный колокольчик',
+                owned: false,
+                audio: 'https://assets.mixkit.co/sfx/preview/mixkit-magic-sparkle-sound-3090.mp3'
+            },
+            {
+                id: 'success',
+                name: 'Успех',
+                price: 15,
+                icon: '✅',
+                description: 'Звук успешного завершения',
+                owned: false,
+                audio: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'
+            }
+        ];
+
+        // Элементы DOM
+        const questionsContainer = document.getElementById('questions-container');
+        const questionModal = document.getElementById('question-modal');
+        const modalQuestionNumber = document.getElementById('modal-question-number');
+        const modalQuestionText = document.getElementById('modal-question-text');
+        const modalQuestionImage = document.getElementById('modal-question-image');
+        const modalOptionsContainer = document.getElementById('modal-options-container');
+        const closeModalBtn = document.getElementById('close-modal');
+        const skipBtn = document.getElementById('skip-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const scoreDisplay = document.getElementById('score');
+        const currentScoreDisplay = document.getElementById('current-score');
+        const totalQuestionsDisplay = document.getElementById('total-questions');
+        const currentSoundDisplay = document.getElementById('current-sound');
+        const pathLineFill = document.getElementById('path-line-fill');
+        const resultScreen = document.getElementById('result-screen');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        const celebration = document.getElementById('celebration');
+        const restartBtn = document.getElementById('restart-btn');
+        const shopBtn = document.getElementById('shop-btn');
+        const shopModal = document.getElementById('shop-modal');
+        const closeShopBtn = document.getElementById('close-shop');
+        const closeShopMainBtn = document.getElementById('close-shop-btn');
+        const shopBalance = document.getElementById('shop-balance');
+        const shopItems = document.getElementById('shop-items');
+        const lectureBtn = document.getElementById('lecture-btn');
+        const lectureModal = document.getElementById('lecture-modal');
+        const closeLectureBtn = document.getElementById('close-lecture');
+        const lectureNumber = document.getElementById('lecture-number');
+        const lectureText = document.getElementById('lecture-text');
+        const prevLectureBtn = document.getElementById('prev-lecture');
+        const nextLectureBtn = document.getElementById('next-lecture');
+
+        // Переменные состояния игры
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalPoints = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let completedQuestions = new Set();
+        let selectedOptionIndex = null;
+        let currentSound = 'classic';
+        let ownedSounds = ['classic'];
+        let currentLectureIndex = 0;
+        let selectedBranch = null; // 'A', 'B' или null
+        let branchPathLines = { A: null, B: null };
+        let branchPathFills = { A: null, B: null };
+        let branchConnectorFills = { left: null, right: null };
+
+        // Инициализация игры
+        function initGame() {
+            totalQuestionsDisplay.textContent = "12";
+            createQuestionsPath();
+            createBranchPaths();
+            updateProgress();
+            loadGameData();
+            renderShop();
+            
+            // Назначение обработчиков событий
+            closeModalBtn.addEventListener('click', closeModal);
+            skipBtn.addEventListener('click', skipQuestion);
+            submitBtn.addEventListener('click', submitAnswer);
+            restartBtn.addEventListener('click', restartGame);
+            shopBtn.addEventListener('click', openShop);
+            closeShopBtn.addEventListener('click', closeShop);
+            closeShopMainBtn.addEventListener('click', closeShop);
+            lectureBtn.addEventListener('click', openLecture);
+            closeLectureBtn.addEventListener('click', closeLecture);
+            prevLectureBtn.addEventListener('click', showPrevLecture);
+            nextLectureBtn.addEventListener('click', showNextLecture);
+            
+            // Показываем первый вопрос как текущий
+            updateCurrentQuestion(0);
+        }
+
+        // Создание линий для ветвей
+        function createBranchPaths() {
+            const questionsPath = document.querySelector('.questions-path');
+            
+            // Линии для ветки A
+            const branchLineA = document.createElement('div');
+            branchLineA.className = 'branch-path-line A';
+            branchLineA.style.width = '8px';
+            branchLineA.style.left = '25%';
+            branchLineA.style.top = 'calc(40px + 8 * 100px)';
+            branchLineA.style.height = '300px';
+            questionsPath.appendChild(branchLineA);
+            branchPathLines.A = branchLineA;
+
+            const branchFillA = document.createElement('div');
+            branchFillA.className = 'branch-path-fill A';
+            branchFillA.style.width = '8px';
+            branchFillA.style.left = '25%';
+            branchFillA.style.top = 'calc(40px + 8 * 100px)';
+            branchFillA.style.height = '0%';
+            questionsPath.appendChild(branchFillA);
+            branchPathFills.A = branchFillA;
+
+            // Линии для ветки B
+            const branchLineB = document.createElement('div');
+            branchLineB.className = 'branch-path-line B';
+            branchLineB.style.width = '8px';
+            branchLineB.style.left = '75%';
+            branchLineB.style.top = 'calc(40px + 8 * 100px)';
+            branchLineB.style.height = '300px';
+            questionsPath.appendChild(branchLineB);
+            branchPathLines.B = branchLineB;
+
+            const branchFillB = document.createElement('div');
+            branchFillB.className = 'branch-path-fill B';
+            branchFillB.style.width = '8px';
+            branchFillB.style.left = '75%';
+            branchFillB.style.top = 'calc(40px + 8 * 100px)';
+            branchFillB.style.height = '0%';
+            questionsPath.appendChild(branchFillB);
+            branchPathFills.B = branchFillB;
+
+            // Заполняемые соединители
+            const connectorFillLeft = document.createElement('div');
+            connectorFillLeft.className = 'branch-connector-fill left';
+            questionsPath.appendChild(connectorFillLeft);
+            branchConnectorFills.left = connectorFillLeft;
+
+            const connectorFillRight = document.createElement('div');
+            connectorFillRight.className = 'branch-connector-fill right';
+            questionsPath.appendChild(connectorFillRight);
+            branchConnectorFills.right = connectorFillRight;
+        }
+
+        // Загрузка данных игры из localStorage
+        function loadGameData() {
+            const savedData = localStorage.getItem('jsQuizData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                totalPoints = data.totalPoints || 0;
+                ownedSounds = data.ownedSounds || ['classic'];
+                currentSound = data.currentSound || 'classic';
+                
+                scoreDisplay.textContent = totalPoints;
+                updateCurrentSoundDisplay();
+            }
+        }
+
+        // Сохранение данных игры в localStorage
+        function saveGameData() {
+            const data = {
+                totalPoints,
+                ownedSounds,
+                currentSound
+            };
+            localStorage.setItem('jsQuizData', JSON.stringify(data));
+        }
+
+        // Создание пути вопросов с ветвлением
+        function createQuestionsPath() {
+            questionsContainer.innerHTML = '';
+            
+            // Основные вопросы (0-7)
+            for (let i = 0; i <= 7; i++) {
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                
+                const cell = createQuestionCell(i);
+                row.appendChild(cell);
+                questionsContainer.appendChild(row);
+            }
+            
+            // Ветвление после 8 вопроса
+            const branchRow = document.createElement('div');
+            branchRow.className = 'branch-row';
+            
+            // Левая ветка (A)
+            const leftBranch = document.createElement('div');
+            leftBranch.className = 'question-cell branch locked';
+            leftBranch.textContent = 'A';
+            leftBranch.dataset.branch = 'A';
+            leftBranch.addEventListener('click', () => handleBranchClick('A'));
+            leftBranch.title = 'Ветка A: Основные понятия';
+            
+            // Правая ветка (B)
+            const rightBranch = document.createElement('div');
+            rightBranch.className = 'question-cell branch locked';
+            rightBranch.textContent = 'B';
+            rightBranch.dataset.branch = 'B';
+            rightBranch.addEventListener('click', () => handleBranchClick('B'));
+            rightBranch.title = 'Ветка B: Практические аспекты';
+            
+            branchRow.appendChild(leftBranch);
+            
+            // Добавляем соединительные линии
+            const leftConnector = document.createElement('div');
+            leftConnector.className = 'branch-connector left';
+            branchRow.appendChild(leftConnector);
+            
+            const rightConnector = document.createElement('div');
+            rightConnector.className = 'branch-connector right';
+            branchRow.appendChild(rightConnector);
+            
+            branchRow.appendChild(rightBranch);
+            questionsContainer.appendChild(branchRow);
+            
+            // Вопросы ветки A (8-10)
+            for (let i = 8; i <= 10; i++) {
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                
+                const cell = createQuestionCell(i);
+                cell.classList.add('branch-A');
+                row.appendChild(cell);
+                questionsContainer.appendChild(row);
+            }
+            
+            // Вопросы ветки B (11-13)
+            for (let i = 11; i <= 13; i++) {
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                
+                const cell = createQuestionCell(i);
+                cell.classList.add('branch-B');
+                row.appendChild(cell);
+                questionsContainer.appendChild(row);
+            }
+            
+            // Финальный вопрос
+            const finalRow = document.createElement('div');
+            finalRow.className = 'question-row';
+            
+            const finalCell = createQuestionCell(14);
+            finalCell.classList.add('finish', 'locked');
+            finalRow.appendChild(finalCell);
+            questionsContainer.appendChild(finalRow);
+        }
+
+        function createQuestionCell(index) {
+            const cell = document.createElement('div');
+            cell.className = 'question-cell';
+            cell.textContent = index + 1;
+            cell.dataset.index = index;
+            
+            if (index === 0) {
+                cell.classList.add('start', 'current');
+            } else if (index < 8) {
+                cell.classList.add('intermediate', 'locked');
+            } else if (index === 14) {
+                cell.classList.add('finish', 'locked');
+            } else {
+                cell.classList.add('intermediate', 'locked');
+            }
+            
+            cell.addEventListener('click', () => {
+                if (!cell.classList.contains('locked')) {
+                    openQuestion(index);
+                }
+            });
+            
+            return cell;
+        }
+
+        function handleBranchClick(branch) {
+            if (completedQuestions.has(7) && selectedBranch === null) {
+                selectedBranch = branch;
+                
+                // Блокируем вторую ветку
+                const otherBranch = branch === 'A' ? 'B' : 'A';
+                const otherBranchButton = document.querySelector(`.question-cell[data-branch="${otherBranch}"]`);
+                if (otherBranchButton) {
+                    otherBranchButton.classList.add('disabled');
+                    otherBranchButton.title = 'Сначала завершите выбранную ветку';
+                }
+                
+                // Анимируем заполнение соединителя
+                const connector = branch === 'A' ? branchConnectorFills.left : branchConnectorFills.right;
+                if (connector) {
+                    connector.style.width = '25%';
+                }
+                
+                // Разблокируем первый вопрос выбранной ветки
+                const startIndex = branch === 'A' ? 8 : 11;
+                unlockQuestion(startIndex);
+                openQuestion(startIndex);
+            }
+        }
+
+        // Открытие вопроса в модальном окне
+        function openQuestion(index) {
+            currentQuestionIndex = index;
+            const question = questions[index];
+            
+            // Обновляем модальное окно
+            modalQuestionNumber.textContent = index + 1;
+            modalQuestionText.textContent = question.question;
+            
+            // Очищаем контейнер с изображением вопроса
+            modalQuestionImage.innerHTML = '';
+            
+            // Очищаем контейнер с вариантами ответов
+            modalOptionsContainer.innerHTML = '';
+            selectedOptionIndex = null;
+            submitBtn.disabled = true;
+            
+            // Создаем варианты ответов
+            question.options.forEach((option, i) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.optionIndex = i;
+                
+                optionElement.addEventListener('click', () => {
+                    // Снимаем выделение со всех вариантов
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Выделяем выбранный вариант
+                    optionElement.classList.add('selected');
+                    selectedOptionIndex = i;
+                    submitBtn.disabled = false;
+                });
+                
+                modalOptionsContainer.appendChild(optionElement);
+            });
+            
+            // Показываем модальное окно
+            questionModal.classList.add('active');
+        }
+
+        // Закрытие модального окна
+        function closeModal() {
+            questionModal.classList.remove('active');
+        }
+
+        // Пропуск вопроса
+        function skipQuestion() {
+            closeModal();
+        }
+
+        // Отправка ответа
+        function submitAnswer() {
+            if (selectedOptionIndex === null) return;
+            
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedOptionIndex === question.correct;
+            
+            // Показываем правильный и неправильный ответ
+            document.querySelectorAll('.option').forEach((option, i) => {
+                if (i === question.correct) {
+                    option.classList.add('correct');
+                } else if (i === selectedOptionIndex && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Сохраняем ответ пользователя
+            userAnswers[currentQuestionIndex] = selectedOptionIndex;
+            
+            // Обновляем счет
+            if (isCorrect) {
+                score++;
+                totalPoints += 5;
+                currentScoreDisplay.textContent = score;
+                scoreDisplay.textContent = totalPoints;
+                completedQuestions.add(currentQuestionIndex);
+                playSound('correct');
+                
+                // Обновляем прогресс ветвей
+                updateBranchProgress();
+                
+                // Разблокируем следующий вопрос только при правильном ответе
+                if (currentQuestionIndex < questions.length - 1) {
+                    // Особенная логика для ветвления
+                    if (currentQuestionIndex === 7) {
+                        // После 8 вопроса разблокируем обе ветки для выбора
+                        unlockBranchButtons();
+                    } else if (currentQuestionIndex === 10 || currentQuestionIndex === 13) {
+                        // После завершения ветки разблокируем финальный вопрос
+                        unlockQuestion(14);
+                    } else if (currentQuestionIndex === 14) {
+                        // Финальный вопрос - показываем результаты
+                        setTimeout(showResults, 1500);
+                    } else {
+                        // Обычный вопрос - разблокируем следующий только при правильном ответе
+                        unlockQuestion(currentQuestionIndex + 1);
+                    }
+                } else {
+                    // Последний вопрос - показываем результаты
+                    setTimeout(showResults, 1500);
+                }
+            } else {
+                playSound('incorrect');
+                // При неправильном ответе вопрос остается доступным для повторной попытки
+                // НЕ разблокируем следующий вопрос
+            }
+            
+            // Обновляем прогресс
+            updateProgress();
+            
+            // Делаем кнопку подтверждения неактивной
+            submitBtn.disabled = true;
+            
+            // Ждем немного и закрываем модальное окно
+            setTimeout(() => {
+                closeModal();
+                updateQuestionsPath();
+                
+                // Сохраняем данные игры
+                saveGameData();
+            }, 1500);
+        }
+
+        // Обновление прогресса ветвей
+        function updateBranchProgress() {
+            if (selectedBranch === 'A') {
+                const completedInBranchA = Array.from(completedQuestions).filter(i => i >= 8 && i <= 10).length;
+                const progress = (completedInBranchA / 3) * 100;
+                if (branchPathFills.A) {
+                    branchPathFills.A.style.height = `${progress}%`;
+                }
+            } else if (selectedBranch === 'B') {
+                const completedInBranchB = Array.from(completedQuestions).filter(i => i >= 11 && i <= 13).length;
+                const progress = (completedInBranchB / 3) * 100;
+                if (branchPathFills.B) {
+                    branchPathFills.B.style.height = `${progress}%`;
+                }
+            }
+        }
+
+        // Разблокировка кнопок веток (только для выбора)
+        function unlockBranchButtons() {
+            const branchA = document.querySelector(`.question-cell[data-branch="A"]`);
+            const branchB = document.querySelector(`.question-cell[data-branch="B"]`);
+            
+            if (branchA) branchA.classList.remove('locked');
+            if (branchB) branchB.classList.remove('locked');
+        }
+
+        // Воспроизведение звука
+        function playSound(type) {
+            const soundItem = soundShop.find(item => item.id === currentSound);
+            if (soundItem && soundItem.audio) {
+                const audio = new Audio(soundItem.audio);
+                audio.volume = 0.7;
+                audio.play().catch(e => console.log("Автовоспроизведение звука заблокировано"));
+            }
+        }
+
+        // Обновление пути вопросов
+        function updateQuestionsPath() {
+            const cells = questionsContainer.querySelectorAll('.question-cell');
+            
+            cells.forEach((cell, i) => {
+                const index = cell.dataset.index ? parseInt(cell.dataset.index) : -1;
+                
+                // Снимаем выделение текущего вопроса
+                cell.classList.remove('current');
+                
+                // Отмечаем завершенные вопросы
+                if (index !== -1 && completedQuestions.has(index)) {
+                    cell.classList.remove('start', 'intermediate', 'branch', 'finish');
+                    cell.classList.add('completed');
+                    cell.classList.remove('locked');
+                }
+                
+                // Выделяем текущий вопрос
+                if (index === currentQuestionIndex) {
+                    cell.classList.add('current');
+                }
+                
+                // Блокируем вопросы, которые еще не должны быть доступны
+                // (только для основных вопросов до ветвления)
+                if (index > 0 && index < 8 && !completedQuestions.has(index - 1)) {
+                    cell.classList.add('locked');
+                }
+            });
+        }
+
+        // Разблокировка вопроса
+        function unlockQuestion(index) {
+            const cell = document.querySelector(`.question-cell[data-index="${index}"]`);
+            if (cell) {
+                cell.classList.remove('locked');
+            }
+        }
+
+        // Обновление текущего вопроса
+        function updateCurrentQuestion(index) {
+            const cells = questionsContainer.querySelectorAll('.question-cell');
+            
+            // Снимаем выделение со всех вопросов
+            cells.forEach(cell => {
+                cell.classList.remove('current');
+            });
+            
+            // Выделяем текущий вопрос
+            const currentCell = document.querySelector(`.question-cell[data-index="${index}"]`);
+            if (currentCell) {
+                currentCell.classList.add('current');
+            }
+        }
+
+        // Обновление прогресса (линия пути)
+        function updateProgress() {
+            const progress = (completedQuestions.size / 12) * 100; // 12 - общее количество вопросов
+            pathLineFill.style.height = `${progress}%`;
+        }
+
+        // Открытие магазина
+        function openShop() {
+            shopBalance.textContent = totalPoints;
+            renderShop();
+            shopModal.classList.add('active');
+        }
+
+        // Закрытие магазина
+        function closeShop() {
+            shopModal.classList.remove('active');
+        }
+
+        // Отрисовка магазина
+        function renderShop() {
+            shopItems.innerHTML = '';
+            
+            soundShop.forEach(item => {
+                const shopItem = document.createElement('div');
+                shopItem.className = `shop-item ${item.owned || ownedSounds.includes(item.id) ? 'owned' : ''}`;
+                
+                const isOwned = item.owned || ownedSounds.includes(item.id);
+                const isEquipped = currentSound === item.id;
+                
+                shopItem.innerHTML = `
+                    <div class="item-icon">${item.icon}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">${isOwned ? 'Куплено' : `${item.price} очков`}</div>
+                    <div class="item-desc">${item.description}</div>
+                    <button class="btn ${isOwned ? (isEquipped ? 'btn-primary' : 'btn-secondary') : 'btn-primary'} item-action" 
+                            data-id="${item.id}" 
+                            ${!isOwned && totalPoints < item.price ? 'disabled' : ''}>
+                        ${isOwned ? (isEquipped ? 'Выбрано' : 'Выбрать') : 'Купить'}
+                    </button>
+                `;
+                
+                shopItems.appendChild(shopItem);
+            });
+            
+            // Добавляем обработчики событий для кнопок
+            document.querySelectorAll('.item-action').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const soundId = btn.dataset.id;
+                    const soundItem = soundShop.find(item => item.id === soundId);
+                    
+                    if (soundItem) {
+                        if (ownedSounds.includes(soundId)) {
+                            currentSound = soundId;
+                            updateCurrentSoundDisplay();
+                            renderShop();
+                            saveGameData();
+                            playSound('correct');
+                        } else if (totalPoints >= soundItem.price) {
+                            totalPoints -= soundItem.price;
+                            ownedSounds.push(soundId);
+                            currentSound = soundId;
+                            scoreDisplay.textContent = totalPoints;
+                            updateCurrentSoundDisplay();
+                            renderShop();
+                            saveGameData();
+                            playSound('correct');
+                        }
+                    }
+                });
+            });
+        }
+
+        // Обновление отображения текущего звука
+        function updateCurrentSoundDisplay() {
+            const soundItem = soundShop.find(item => item.id === currentSound);
+            if (soundItem) {
+                currentSoundDisplay.textContent = soundItem.name;
+            }
+        }
+
+        // Показать результаты
+        function showResults() {
+            resultScreen.classList.remove('hidden');
+            
+            const totalCompleted = completedQuestions.size;
+            finalScore.textContent = `${totalCompleted}/12`;
+            
+            if (totalCompleted >= 10) {
+                resultMessage.textContent = "Потрясающе! Вы настоящий эксперт по банковским вкладам!";
+                celebration.textContent = "🏆";
+            } else if (totalCompleted >= 7) {
+                resultMessage.textContent = "Отличный результат! Вы хорошо разбираетесь в банковских вкладах!";
+                celebration.textContent = "🎉";
+            } else if (totalCompleted >= 5) {
+                resultMessage.textContent = "Хороший результат! Продолжайте изучать банковские продукты!";
+                celebration.textContent = "👍";
+            } else {
+                resultMessage.textContent = "Попробуйте еще раз! Банковские вклады - важная тема для финансовой грамотности!";
+                celebration.textContent = "💪";
+            }
+            
+            playSound('correct');
+        }
+
+        // Перезапуск игры
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            completedQuestions.clear();
+            selectedOptionIndex = null;
+            selectedBranch = null;
+            
+            currentScoreDisplay.textContent = score;
+            updateProgress();
+            
+            // Сброс прогресса ветвей
+            if (branchPathFills.A) branchPathFills.A.style.height = '0%';
+            if (branchPathFills.B) branchPathFills.B.style.height = '0%';
+            if (branchConnectorFills.left) branchConnectorFills.left.style.width = '0%';
+            if (branchConnectorFills.right) branchConnectorFills.right.style.width = '0%';
+            
+            resultScreen.classList.add('hidden');
+            
+            createQuestionsPath();
+        }
+
+        // Открытие лекции
+        function openLecture() {
+            currentLectureIndex = 0;
+            showLecture(currentLectureIndex);
+            lectureModal.classList.add('active');
+        }
+
+        // Закрытие лекции
+        function closeLecture() {
+            lectureModal.classList.remove('active');
+        }
+
+        // Показать лекцию по индексу
+        function showLecture(index) {
+            if (index >= 0 && index < lectures.length) {
+                currentLectureIndex = index;
+                lectureNumber.textContent = `${index + 1}/${lectures.length}`;
+                lectureText.innerHTML = `<p>${lectures[index]}</p>`;
+                
+                // Обновляем состояние кнопок навигации
+                prevLectureBtn.disabled = index === 0;
+                nextLectureBtn.disabled = index === lectures.length - 1;
+            }
+        }
+
+        // Показать предыдущую лекцию
+        function showPrevLecture() {
+            if (currentLectureIndex > 0) {
+                showLecture(currentLectureIndex - 1);
+            }
+        }
+
+        // Показать следующую лекцию
+        function showNextLecture() {
+            if (currentLectureIndex < lectures.length - 1) {
+                showLecture(currentLectureIndex + 1);
+            }
+        }
+
+        // Запуск игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
